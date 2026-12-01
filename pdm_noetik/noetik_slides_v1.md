@@ -2,44 +2,44 @@
 
 <b>Path:</b> [`cdsi_eng_phi.pdm_noetik.noetik_slides_v1`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_eng_phi/pdm_noetik/noetik_slides_v1) <br/>
 <b>Table Type:</b> Live (materialized view, manual refresh; the cohort is hard-coded in the defining SQL) <br/>
-<b>Date created or last updated:</b> 2026-11-18 <br/>
+<b>Date created or last updated:</b> 2026-11-30 <br/>
 
 <b>Lineage: See table overview and lineage in Databricks->Catalog section, Overview tab for SQL definition of the table, and lineage tab for lineage.</b>
 
 <b>Summary Statistics:</b>
 
-Total rows:                200,000 <br/>
-Unique image_ids (slides): 200,000 <br/>
-Unique patient_ids:         51,094 <br/>
-Unique accessions:          96,795 <br/>
-Unique sample_ids:          57,339 <br/>
-Unique Oncotree codes:         612 <br/>
+Total rows:                203,852 <br/>
+Unique image_ids (slides): 203,852 <br/>
+Unique patient_ids:         54,000 <br/>
+Unique accessions:          99,702 <br/>
+Unique sample_ids:          60,245 <br/>
+Unique Oncotree codes:         618 <br/>
 
-Total size on storage: 174.2 TB<br/>
+Total size on storage: 177.4 TB<br/>
 
 
 #### Top 10 Oncotree codes (by slides)
 
-| ONCOTREE_CODE | slides | patients | accessions | samples | total image size | 
-| --- | --- | --- | --- | --- | --- | 
-| IDC | 13280 | 3399 | 6821 | 3800 | 8.7 TB | 
-| PRAD | 12360 | 3268 | 6284 | 3621 | 8.9 TB | 
-| COAD | 11627 | 3088 | 5446 | 3209 | 11.9 TB | 
-| LUAD | 11588 | 3171 | 4499 | 3714 | 8.7 TB | 
-| BLCA | 8527 | 1841 | 3901 | 2178 | 7.6 TB | 
-| HGSOC | 6223 | 1652 | 3097 | 1685 | 6.4 TB | 
-| PAAD | 6033 | 1901 | 3089 | 1956 | 4.1 TB | 
-| UEC | 5927 | 1547 | 2664 | 1580 | 8.1 TB | 
-| BRCA | 5618 | 1468 | 2780 | 1567 | 2.9 TB | 
-| READ | 4440 | 1199 | 2183 | 1239 | 3.0 TB | 
+| ONCOTREE_CODE | slides | patients | accessions | samples | total image size |
+| ------------- | -----: | -------: | ---------: | ------: | ---------------: |
+| IDC           |  13568 |     3653 |       7075 |    4054 |        8.8 TB |
+| PRAD          |  12595 |     3446 |       6462 |    3799 |        9.2 TB |
+| LUAD          |  12117 |     3428 |       4756 |    3971 |        9.2 TB |
+| COAD          |  11742 |     3162 |       5520 |    3283 |       12.0 TB |
+| BLCA          |   8625 |     1911 |       3971 |    2248 |        7.7 TB |
+| HGSOC         |   6274 |     1696 |       3141 |    1729 |        6.5 TB |
+| PAAD          |   6112 |     1968 |       3156 |    2023 |        4.2 TB |
+| UEC           |   5957 |     1572 |       2689 |    1605 |        8.2 TB |
+| BRCA          |   5623 |     1471 |       2783 |    1570 |        2.9 TB |
+| READ          |   4478 |     1219 |       2203 |    1259 |        3.0 TB |
 
 
 #### Accessions per patient
 
 | accessions | patients | slides | 
 | --- | --- | --- | 
-|  1  | 12868 |  26899 | 
-|  2  | 31528 | 128165 | 
+|  1  | 15773 |  30746 | 
+|  2  | 31529 | 128170 | 
 |  3  |  2542 |  13279 | 
 |  4+ |  4156 |  31657 | 
 
@@ -48,21 +48,21 @@ Total size on storage: 174.2 TB<br/>
 
  | percentage_range | slides | 
  | --- | --- | 
- | 30-40% | 46754 | 
- | 40-50% | 36213 | 
- | 50-60% | 30575 | 
- | 60-70% | 34005 | 
- | 70-80% | 27362 | 
- | 80-90% | 19831 | 
- | 90-100% | 5260 | 
+ | 30-40% | 47569 | 
+ | 40-50% | 36857 | 
+ | 50-60% | 31262 | 
+ | 60-70% | 34679 | 
+ | 70-80% | 27802 | 
+ | 80-90% | 20242 | 
+ | 90-100% | 5441 | 
 
 
 #### Magnification
 
 | magnification | slides |
 | --- | --- |
-| 20x | 104303 |
-| 40x | 95679 |
+| 20x | 107245 |
+| 40x | 96589 |
 | NA | 18 |
 
 
@@ -77,7 +77,7 @@ Total size on storage: 174.2 TB<br/>
 A cohort of slides covering a wide range of cancer types, which Noetik can use to train models.  
 
 The slides here were selected to represent a diverse collection of cancer types.
-In the end 612 of the 652 Oncotree codes represented in our local slide repository are found in this dataset.  
+In the end 618 of the 652 Oncotree codes represented in our local slide repository are found in this dataset.  
 
 All slides listed here are in our local object store, so no additional slide requests need to be made to the Pathology department.
 
