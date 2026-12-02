@@ -8,28 +8,28 @@
 
 <b>Summary Statistics</b> (prod, 2026-12-02):
 
-Total rows: 977,884 <br/>
-Unique image_deids (slides): 961,197 <br/>
-Unique PATIENT_ID_IMPACT: 88,331 (solid panels 83,865; IMPACT-HEME 4,666) <br/>
-Unique SAMPLE_ID_IMPACT: 103,851 <br/>
+Total rows: 978,777 <br/>
+Unique image_deids (slides): 962,090 <br/>
+Unique PATIENT_ID_IMPACT: 88,384 (solid panels 83,918; IMPACT-HEME 4,666) <br/>
+Unique SAMPLE_ID_IMPACT: 103,907 <br/>
 
 | match_type | Rows | Patients | Samples |
 |---|---|---|---|
-| block | 382,046 | 84,041 | 98,193 |
+| block | 382,378 | 84,094 | 98,249 |
 | inferred_single_block | 37,289 | 14,478 | 14,833 |
-| part | 558,549 | 60,354 | 67,403 |
+| part | 559,110 | 60,394 | 67,445 |
 
 | is_outside_material | Rows | Patients |
 |---|---|---|
-| false | 802,224 | 80,798 |
-| true | 175,660 | 29,527 |
+| false | 802,992 | 80,835 |
+| true | 175,785 | 29,544 |
 
 | stain_label | Rows |
 |---|---|
-| he | 678,697 |
-| ihc | 234,826 |
-| unknown | 39,969 |
-| other | 24,392 |
+| he | 679,252 |
+| ihc | 235,090 |
+| unknown | 40,027 |
+| other | 24,408 |
 
 # Table of contents
 1. [Description](#description)
@@ -81,14 +81,14 @@ Primary key: (`SAMPLE_ID_IMPACT`, `image_deid`)
    SELECT count(*) - count(DISTINCT SAMPLE_ID_IMPACT, image_deid) FROM cdsi_res_deid.pdm_product_cdsi.impact_part_matched_slides_v2  -- 0
    ```
 
-2. <b>Multi-sample fan-out.</b> A slide that matches several IMPACT samples appears once per `SAMPLE_ID_IMPACT`: 977,884 rows over 961,197 slides.
+2. <b>Multi-sample fan-out.</b> A slide that matches several IMPACT samples appears once per `SAMPLE_ID_IMPACT`: 978,777 rows over 962,090 slides.
 
-3. <b>Part A consent only.</b> 88,331 patients here versus 95,730 in the unrestricted `cdsi_res_deid.pdm_base_tables` copy.
+3. <b>Part A consent only.</b> 88,384 patients here versus 95,730 in the unrestricted `cdsi_res_deid.pdm_base_tables` copy.
 
 4. <b>No accessions, image ids or dates.</b> Accession numbers, HOBBIT `image_id`, MRN, barcode, image hash, free-text part description and all timestamps are removed. Slides are identified by the salted `image_deid` (`WSI-xxxx-xxxx-xxxx-xxxx`); accessions and blocks by salted ids (`s_accession_deid`, 16 hex characters, and `block_deid`, which starts with it). All are stable from day to day; see note 11 of [the base datasheet](../pathology-data-mining/impact_part_matched_slides_v2.md#notes). `block_label` is NULL for labels that embed outside accessions.
 
 5. <b>Outside material.</b> Slides with no block label are almost all outside submitted slides (`is_outside_material = true`, `match_type = 'part'`), which never had an MSK block.
 
-6. <b>Use `stain_label` for stain.</b> `stain_group` is often blank or vague ("Surgical Submitted", "Other"). `stain_label` resolves most of these from explicit antibody names and the approved image classifier; 39,969 rows remain `unknown`, mostly slides with no image file to classify.
+6. <b>Use `stain_label` for stain.</b> `stain_group` is often blank or vague ("Surgical Submitted", "Other"). `stain_label` resolves most of these from explicit antibody names and the approved image classifier; 40,027 rows remain `unknown`, mostly slides with no image file to classify.
 
 7. <b>Joining to other slide tables.</b> `image_deid` equals the WSI viewer / cBioPortal `slide_key` and joins to it directly. The product slide inventories (`msk_slide_inventory_v1`, `slides_with_diagnosis_v1`, the reef embedding inventories) still use `image_id`.
