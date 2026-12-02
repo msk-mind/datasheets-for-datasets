@@ -7,53 +7,53 @@
 
 <b>Lineage: See table overview and lineage in Databricks->Catalog section, Overview tab for SQL definition of the table, and lineage tab for lineage.</b> Built from [impact_dmp_specimen_links_v1](impact_dmp_specimen_links_v1.md), [case_breakdown_cleaned_v2](case_breakdown_cleaned_v2.md) and [slide_stain_resolved_v1](slide_stain_resolved_v1.md). Source SQL: [`pdm_catalogs/src/cdsi_eng_phi/impact_part_matched_slides_v2.sql`](https://github.com/pathology-data-mining/pdm_databricks_pipelines/blob/main/pathology_data_mining/pdm_catalogs/src/cdsi_eng_phi/impact_part_matched_slides_v2.sql)
 
-<b>Summary Statistics</b> (prod, 2026-11-16):
+<b>Summary Statistics</b> (prod, 2026-12-02):
 
-Total rows: 1,049,664 <br/>
-Unique image_ids (slides): 1,030,647 <br/>
-IMPACT patients / samples: 95,344 / 111,608 <br/>
-Rows without a HOBBIT block label (`block_id` NULL): 185,318 <br/>
+Total rows: 1,057,031 <br/>
+Unique image_ids (slides): 1,037,964 <br/>
+IMPACT patients / samples: 95,730 / 112,098 <br/>
+Rows without a HOBBIT block label (`block_id` NULL): 185,338 <br/>
 
 | Panels | Target patients / samples (`pathology_dmp_genomics`) | Matched patients | Matched samples | Slides |
 |---|---|---|---|---|
-| Solid (IMPACT341/410/468/505) | 92,305 / 109,453 | **90,037 (97.5%)** | 105,267 | 922,394 |
-| IMPACT-HEME (-400/-468/-HS, from pdm_databricks_pipelines#59) | 21,709 / 44,899 | **5,513 (25%)** | 6,341 | 108,439 |
+| Solid (IMPACT341/410/468/505) | 92,677 / 109,929 | **90,404 (97.5%)** | 105,734 | 929,221 |
+| IMPACT-HEME (-400/-468/-HS, from pdm_databricks_pipelines#59) | 21,835 / 45,175 | **5,532 (25%)** | 6,364 | 108,929 |
 
 Most IMPACT-HEME samples are blood or marrow and have no surgical specimen; about 89% of IMPACT-HEME tissue samples match.
 
 | match_type | Rows | Slides | Samples | Patients |
 |---|---|---|---|---|
-| block | 410,263 | 409,429 | 105,067 | 90,296 |
-| inferred_single_block | 42,402 | 42,183 | 16,157 | 15,774 |
-| part | 596,999 | 582,856 | 72,078 | 64,670 |
+| block | 413,452 | 412,618 | 105,556 | 90,687 |
+| inferred_single_block | 42,412 | 42,193 | 16,159 | 15,776 |
+| part | 601,167 | 586,988 | 72,407 | 64,948 |
 
 | match_type | Outside material: rows (patients) | MSK material: rows (patients) |
 |---|---|---|
-| block | 33,321 (4,665) | 376,942 (86,084) |
-| inferred_single_block | 40,992 (15,403) | 1,410 (381) |
-| part | 119,821 (25,519) | 477,178 (41,190) |
+| block | 34,158 (4,784) | 379,294 (86,372) |
+| inferred_single_block | 41,002 (15,405) | 1,410 (381) |
+| part | 120,221 (25,561) | 480,946 (41,437) |
 
 | label_era | Rows | Patients |
 |---|---|---|
-| copath | 830,539 | 83,336 |
-| epic | 219,125 | 15,818 |
+| copath | 830,711 | 83,347 |
+| epic | 226,320 | 16,258 |
 
 Stain decision (`stain_label`, from [slide_stain_resolved_v1](slide_stain_resolved_v1.md)):
 
 | stain_label | stain_classification_source | Rows |
 |---|---|---|
-| he | metadata | 653,804 |
-| he | image_model_fallback | 55,424 |
-| he | image_model_downgrade | 9,515 |
+| he | metadata | 657,879 |
+| he | image_model_fallback | 55,495 |
+| he | image_model_downgrade | 9,535 |
 | he | he (manual review) | 137 |
-| ihc | metadata | 233,433 |
-| ihc | image_model_fallback | 25,709 |
-| ihc | image_model | 188 |
+| ihc | metadata | 236,207 |
+| ihc | image_model_fallback | 25,811 |
+| ihc | image_model | 185 |
 | ihc | ihc (manual review) | 53 |
-| other | metadata_fallback | 26,800 |
-| unknown | metadata_fallback | 44,601 |
+| other | metadata_fallback | 26,864 |
+| unknown | metadata_fallback | 44,865 |
 
-`IS_HNE` = 1 on 718,880 rows; `IS_IHC` = 1 on 259,383 rows.
+`IS_HNE` = 1 on 723,046 rows; `IS_IHC` = 1 on 262,256 rows.
 
 
 # Table of contents
@@ -95,11 +95,11 @@ Primary key: (`sample_id`, `image_id`)
 | dmp_block_ids | All linked block ids for this sample and specimen | ID (PHI) | array&lt;string&gt; | empty when only the part is linked |
 | outside_accession_numbers | Outside accessions named in the DMP text | ID (PHI) | array&lt;string&gt; | |
 | image_id | HOBBIT slide identifier | ID | string | |
-| image_deid | De-identified slide identifier, equal to the WSI / cBioPortal `slide_key` (note 11) | ID | string | 12 lower-case hex chars |
+| image_deid | De-identified slide identifier, equal to the WSI / cBioPortal `slide_key` (note 11) | ID | string | `WSI-xxxx-xxxx-xxxx-xxxx` (`WSI-` plus 16 lower-case hex chars in four groups) |
 | img_hid | HOBBIT image hash identifier | ID (PHI) | string | |
 | barcode | Slide barcode; contains the accession | ID (PHI) | string | |
 | accession_number | HOBBIT accession as recorded (Epic accessions zero-padded) | ID (PHI) | string | |
-| s_accession_deid | De-identified HOBBIT accession of the slide (note 11) | ID | string | 12 lower-case hex chars |
+| s_accession_deid | De-identified HOBBIT accession of the slide (note 11) | ID | string | 16 lower-case hex chars |
 | part_number | HOBBIT part number | ID | string | |
 | block_number | HOBBIT block instance | ID | string | |
 | block_label | HOBBIT block label (whitespace removed) | ID (PHI) | string | may embed outside accessions |
@@ -148,7 +148,7 @@ Primary key: (`sample_id`, `image_id`)
 
 4. <b>Accession normalization.</b> Epic accessions are zero-padded in HOBBIT (`S25-012345`). `specimen_id` and `block_id` use the unpadded form; `accession_number` keeps the HOBBIT form.
 
-5. <b>Slides without a block label</b> (`block_id` NULL, 185,318 rows): mostly M-accession slides (`block`) and outside submitted slides, which never had an MSK block (`part`); the rest are FNA or fluid cytology. (On 2026-10-15, solid panels only: 79,182 M-accession and 83,636 outside submitted of 165,039.)
+5. <b>Slides without a block label</b> (`block_id` NULL, 185,338 rows): mostly M-accession slides (`block`) and outside submitted slides, which never had an MSK block (`part`); the rest are FNA or fluid cytology. (On 2026-10-15, solid panels only: 79,182 M-accession and 83,636 outside submitted of 165,039.)
 
 6. <b>is_outside_material</b> is derived from HOBBIT `part_type` / `stain_name`:
    * CoPath: `SURGICAL/CYTO/HEME SUBMITTED SLIDES`, `PRIVATE CONSULT`, stain `SLIDES SUBMITTED` / `BLOCK SUBMITTED`
@@ -171,9 +171,9 @@ Primary key: (`sample_id`, `image_id`)
     * 67 have only an outside accession;
     * 52 are other.
 
-11. <b>De-identified ids</b> (pdm_databricks_pipelines#60, replacing #56's 32-character keys). Each is the first 12 lower-case hex characters of `SHA-256(salt || domain || input)`, with the salt from `secret('pdm-wsi', 'slide_key_salt')`, shared with the WSI pipeline. Ids are stable from day to day while the salt is unchanged.
-    * `image_deid`: domain `':'`, input `image_id`. Equal to the WSI / cBioPortal `slide_key` (12 characters since 2026-10-20). A slide listed in `cdsi_prod.pathology_data_mining.slide_key_overrides` hashes `image_id || ':' || salt_suffix` instead, in both pipelines, which resolves a rare 12-character collision without changing any published key.
-    * `s_accession_deid`: domain `':accession:'`, input the normalized HOBBIT accession of the slide (Epic zero padding removed; the M accession for DMP recuts).
-    * `block_deid` = `s_accession_deid || '/' || part_number || '-' || block label`. A label that is not a plain label (e.g. embeds an outside accession) becomes `h` plus a salted hash scoped to the accession.
-    * `validate_impact_matched_slides_v2` checks the id format, that every id is one to one with its PHI id (a deterministic id cannot be retried, so a collision fails the build), and that `image_deid` equals the WSI `slide_key` on every shared slide, with at least 50% of slides compared.
+11. <b>De-identified ids</b> (pdm_databricks_pipelines#60, replacing #56's 32-character keys; `image_deid` changed format in 2026-11 in pdm_databricks_pipelines#92, and `s_accession_deid` and `block_deid` moved from 12 to 16 characters in 2026-12). Each is a prefix of `SHA-256(salt || domain || input)`, with the salt from `secret('pdm-wsi', 'slide_key_salt')`, shared with the WSI pipeline. Ids are stable from day to day while the salt is unchanged.
+    * `image_deid`: `WSI-` plus the first 16 lower-case hex characters (64 bits) of the digest, in four dash-separated groups (`WSI-xxxx-xxxx-xxxx-xxxx`); domain `':'`, input `image_id`. Equal to the WSI / cBioPortal `slide_key`. Before 2026-11 both were the first 12 hex characters of the same digest, so the old id is the first three groups of the new one without dashes. A slide listed in `cdsi_eng_phi.pdm_base_tables.slide_key_overrides` hashes `image_id || ':' || salt_suffix` instead, in both pipelines, which resolves a rare collision without changing any published key. This table gets `image_deid` by joining the eng_phi-only crosswalk `image_deid_mapping_v1` (`image_id` to `image_deid`); no research tier holds the crosswalk.
+    * `s_accession_deid`: the first 16 lower-case hex characters (64 bits); domain `':accession:'`, input the normalized HOBBIT accession of the slide (Epic zero padding removed; the M accession for DMP recuts). Before 2026-12 it was the first 12 characters of the same digest, so the old id is the first 12 characters of the new one.
+    * `block_deid` = `s_accession_deid || '/' || part_number || '-' || block label`, so it carries the 16-character accession id. A label that is not a plain label (e.g. embeds an outside accession) becomes `h` plus the first 12 hex characters of a salted hash scoped to the accession.
+    * `validate_impact_matched_slides_v2` checks the id format (`image_deid` matches `^WSI(-[0-9a-f]{4}){4}$`), that every id is one to one with its PHI id (a deterministic id cannot be retried, so a collision fails the build), and that `image_deid` equals the WSI `slide_key` on every shared slide, with at least 50% of slides compared. `validate_image_deid_mapping_v1` fails if two `image_id`s share an `image_deid` or a WSI `slide_key`, or if an already published id would change.
     * Accepted risk (2026-10-15): product inventories still publish `image_id` with `SAMPLE_ID_IMPACT`, so `image_deid` ↔ `image_id` can be recovered by joining them.

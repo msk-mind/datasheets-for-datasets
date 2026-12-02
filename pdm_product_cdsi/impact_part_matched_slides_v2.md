@@ -6,30 +6,30 @@
 
 <b>Lineage: See table overview and lineage in Databricks->Catalog section, Overview tab for SQL definition of the table, and lineage tab for lineage.</b> Built from `cdsi_res_deid.pdm_base_tables.impact_part_matched_slides_v2` (see [pathology-data-mining/impact_part_matched_slides_v2](../pathology-data-mining/impact_part_matched_slides_v2.md)).
 
-<b>Summary Statistics</b> (prod, 2026-11-16):
+<b>Summary Statistics</b> (prod, 2026-12-02):
 
-Total rows: 972,310 <br/>
-Unique image_deids (slides): 955,640 <br/>
-Unique PATIENT_ID_IMPACT: 88,050 (solid panels 83,607; IMPACT-HEME 4,643) <br/>
-Unique SAMPLE_ID_IMPACT: 103,483 <br/>
+Total rows: 977,884 <br/>
+Unique image_deids (slides): 961,197 <br/>
+Unique PATIENT_ID_IMPACT: 88,331 (solid panels 83,865; IMPACT-HEME 4,666) <br/>
+Unique SAMPLE_ID_IMPACT: 103,851 <br/>
 
 | match_type | Rows | Patients | Samples |
 |---|---|---|---|
-| block | 379,593 | 83,755 | 97,825 |
-| inferred_single_block | 37,279 | 14,476 | 14,831 |
-| part | 555,438 | 60,156 | 67,162 |
+| block | 382,046 | 84,041 | 98,193 |
+| inferred_single_block | 37,289 | 14,478 | 14,833 |
+| part | 558,549 | 60,354 | 67,403 |
 
 | is_outside_material | Rows | Patients |
 |---|---|---|
-| false | 797,595 | 80,585 |
-| true | 174,715 | 29,443 |
+| false | 802,224 | 80,798 |
+| true | 175,660 | 29,527 |
 
 | stain_label | Rows |
 |---|---|
-| he | 675,533 |
-| ihc | 232,614 |
-| unknown | 39,809 |
-| other | 24,354 |
+| he | 678,697 |
+| ihc | 234,826 |
+| unknown | 39,969 |
+| other | 24,392 |
 
 # Table of contents
 1. [Description](#description)
@@ -48,14 +48,14 @@ Primary key: (`SAMPLE_ID_IMPACT`, `image_deid`)
 
 | **Field name** | **Description** | **Field Type** | **Data Type** | **Field Format** |
 |---|---|---|---|---|
-| image_deid | De-identified slide ID; equal to the WSI viewer / cBioPortal `slide_key` | ID | string | 12 lower-case hex chars |
+| image_deid | De-identified slide ID; equal to the WSI viewer / cBioPortal `slide_key` | ID | string | `WSI-xxxx-xxxx-xxxx-xxxx` (`WSI-` plus 16 lower-case hex chars in four groups) |
 | PATIENT_ID_IMPACT | IMPACT DMP patient identifier | ID | string | `P-XXXXXXX` |
 | SAMPLE_ID_IMPACT | IMPACT DMP sample identifier | ID | string | `P-XXXXXXX-TNN-IMn` |
 | gene_panel | IMPACT gene panel | Categorical | string | IMPACT341, IMPACT410, IMPACT468, IMPACT505, IMPACT-HEME-400, IMPACT-HEME-468, IMPACT-HEME-HS |
 | is_block_match | `match_type = 'block'` | Categorical | boolean | true/false |
 | match_type | Precision of the match | Categorical | string | `block`: exact block, or slide filed under the sample's M accession; `inferred_single_block`: only the part is known and it has one scanned block; `part`: specimen only |
 | link_sources | How the sample was linked to the slide's specimen | Categorical | array&lt;string&gt; | `dmp_part_description`, `dop_anno`, `copath_molecular_links`, `m_accession` |
-| s_accession_deid | De-identified accession of the slide's case | ID | string | 12 lower-case hex chars |
+| s_accession_deid | De-identified accession of the slide's case | ID | string | 16 lower-case hex chars |
 | block_deid | De-identified block (`s_accession_deid/part-label`); NULL when the slide has no block label | ID | string | |
 | part_number | Part number within the surgical case | ID | string | |
 | block_number | Block instance | ID | string | |
@@ -81,14 +81,14 @@ Primary key: (`SAMPLE_ID_IMPACT`, `image_deid`)
    SELECT count(*) - count(DISTINCT SAMPLE_ID_IMPACT, image_deid) FROM cdsi_res_deid.pdm_product_cdsi.impact_part_matched_slides_v2  -- 0
    ```
 
-2. <b>Multi-sample fan-out.</b> A slide that matches several IMPACT samples appears once per `SAMPLE_ID_IMPACT`: 972,310 rows over 955,640 slides.
+2. <b>Multi-sample fan-out.</b> A slide that matches several IMPACT samples appears once per `SAMPLE_ID_IMPACT`: 977,884 rows over 961,197 slides.
 
-3. <b>Part A consent only.</b> 88,050 patients here versus 95,344 in the unrestricted `cdsi_res_deid.pdm_base_tables` copy.
+3. <b>Part A consent only.</b> 88,331 patients here versus 95,730 in the unrestricted `cdsi_res_deid.pdm_base_tables` copy.
 
-4. <b>No accessions, image ids or dates.</b> Accession numbers, HOBBIT `image_id`, MRN, barcode, image hash, free-text part description and all timestamps are removed. Slides, accessions and blocks are identified by 12-character salted ids (`image_deid`, `s_accession_deid`, `block_deid`) that are stable from day to day; see note 11 of [the base datasheet](../pathology-data-mining/impact_part_matched_slides_v2.md#notes). `block_label` is NULL for labels that embed outside accessions.
+4. <b>No accessions, image ids or dates.</b> Accession numbers, HOBBIT `image_id`, MRN, barcode, image hash, free-text part description and all timestamps are removed. Slides are identified by the salted `image_deid` (`WSI-xxxx-xxxx-xxxx-xxxx`); accessions and blocks by salted ids (`s_accession_deid`, 16 hex characters, and `block_deid`, which starts with it). All are stable from day to day; see note 11 of [the base datasheet](../pathology-data-mining/impact_part_matched_slides_v2.md#notes). `block_label` is NULL for labels that embed outside accessions.
 
 5. <b>Outside material.</b> Slides with no block label are almost all outside submitted slides (`is_outside_material = true`, `match_type = 'part'`), which never had an MSK block.
 
-6. <b>Use `stain_label` for stain.</b> `stain_group` is often blank or vague ("Surgical Submitted", "Other"). `stain_label` resolves most of these from explicit antibody names and the approved image classifier; 39,809 rows remain `unknown`, mostly slides with no image file to classify.
+6. <b>Use `stain_label` for stain.</b> `stain_group` is often blank or vague ("Surgical Submitted", "Other"). `stain_label` resolves most of these from explicit antibody names and the approved image classifier; 39,969 rows remain `unknown`, mostly slides with no image file to classify.
 
 7. <b>Joining to other slide tables.</b> `image_deid` equals the WSI viewer / cBioPortal `slide_key` and joins to it directly. The product slide inventories (`msk_slide_inventory_v1`, `slides_with_diagnosis_v1`, the reef embedding inventories) still use `image_id`.
