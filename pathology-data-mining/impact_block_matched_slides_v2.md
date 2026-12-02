@@ -7,23 +7,23 @@
 
 <b>Lineage: See table overview and lineage in Databricks->Catalog section, Overview tab for SQL definition of the table, and lineage tab for lineage.</b> Filtered from [impact_part_matched_slides_v2](impact_part_matched_slides_v2.md). Source SQL: [`pdm_catalogs/src/cdsi_eng_phi/impact_block_matched_slides_v2.sql`](https://github.com/pathology-data-mining/pdm_databricks_pipelines/blob/main/pathology_data_mining/pdm_catalogs/src/cdsi_eng_phi/impact_block_matched_slides_v2.sql)
 
-<b>Summary Statistics</b> (prod, 2026-11-16):
+<b>Summary Statistics</b> (prod, 2026-12-02):
 
-Total rows: 452,665 <br/>
-Unique image_ids (slides): 451,554 <br/>
-IMPACT patients / samples: 92,257 / 107,573 <br/>
-Solid panels: 87,197 patients (94.5% of the 92,305 IMPACT341/410/468/505 patients in `pathology_dmp_genomics`), 390,632 slides <br/>
-IMPACT-HEME (from pdm_databricks_pipelines#59): 5,251 patients, 61,002 slides <br/>
+Total rows: 455,864 <br/>
+Unique image_ids (slides): 454,753 <br/>
+IMPACT patients / samples: 92,648 / 108,063 <br/>
+Solid panels: 87,569 patients (94.5% of the 92,677 IMPACT341/410/468/505 patients in `pathology_dmp_genomics`), 393,559 slides <br/>
+IMPACT-HEME (from pdm_databricks_pipelines#59): 5,270 patients, 61,274 slides <br/>
 
 | match_type | Rows | Slides | Samples | Patients |
 |---|---|---|---|---|
-| block | 410,263 | 409,429 | 105,067 | 90,296 |
-| inferred_single_block | 42,402 | 42,183 | 16,157 | 15,774 |
+| block | 413,452 | 412,618 | 105,556 | 90,687 |
+| inferred_single_block | 42,412 | 42,193 | 16,159 | 15,776 |
 
 | match_type | Outside material: rows (patients) | MSK material: rows (patients) |
 |---|---|---|
-| block | 33,321 (4,665) | 376,942 (86,084) |
-| inferred_single_block | 40,992 (15,403) | 1,410 (381) |
+| block | 34,158 (4,784) | 379,294 (86,372) |
+| inferred_single_block | 41,002 (15,405) | 1,410 (381) |
 
 # Table of contents
 1. [Description](#description)
@@ -32,7 +32,7 @@ IMPACT-HEME (from pdm_databricks_pipelines#59): 5,251 patients, 61,002 slides <b
 
 ## Description <a name="description"></a>
 
-Whole-slide images matched to MSK-IMPACT samples at the **block level**, for pre-Epic (CoPath) and post-Epic data. It supersedes [impact_block_matched_slides_v1](impact_block_matched_slides_v1.md): 92,257 patients here versus 37,099 in v1.
+Whole-slide images matched to MSK-IMPACT samples at the **block level**, for pre-Epic (CoPath) and post-Epic data. It supersedes [impact_block_matched_slides_v1](impact_block_matched_slides_v1.md): 92,648 patients here versus 37,099 in v1.
 
 It contains the rows of [impact_part_matched_slides_v2](impact_part_matched_slides_v2.md) where `match_type` is `block` or `inferred_single_block`.
 * `block`: one of two cases.
@@ -40,7 +40,7 @@ It contains the rows of [impact_part_matched_slides_v2](impact_part_matched_slid
   * The slide is filed under the sample's own M accession (`link_sources = ['m_accession']`): a DMP recut of the sequenced material.
 * `inferred_single_block`: the links name only the part, and HOBBIT has exactly one distinct block label for that part. The block is inferred because unscanned blocks may exist. 96% of these rows are outside material.
 
-For exact matches on MSK-cut tissue only, filter `match_type = 'block' AND NOT is_outside_material` (86,084 patients; 81,706 on the solid panels).
+For exact matches on MSK-cut tissue only, filter `match_type = 'block' AND NOT is_outside_material` (86,372 patients; 81,982 on the solid panels).
 
 ### Vocabulary <a name="vocab"></a>
 
@@ -57,7 +57,7 @@ Same columns as [impact_part_matched_slides_v2](impact_part_matched_slides_v2.md
 
 2. <b>block_id can be NULL.</b> Such rows are M-accession slides (79,182 on 2026-10-15, solid panels), which HOBBIT files without a block label. Use `image_id` or `link_sources` rather than `block_id` to identify them.
 
-3. <b>Mild multi-sample fan-out.</b> 452,665 rows over 451,554 slides.
+3. <b>Mild multi-sample fan-out.</b> 455,864 rows over 454,753 slides.
 
 4. <b>Why samples are not block-matched</b> (2026-10-15, solid panels). These samples still appear at part level:
    * all of the sample's slides lack a block label (2,741 samples, mostly outside submitted slides);
