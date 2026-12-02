@@ -3,7 +3,7 @@
 <b>Path:</b> [`cdsi_eng_phi.pdm_base_tables.impact_part_matched_slides_v2`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_eng_phi/pdm_base_tables/impact_part_matched_slides_v2) <br/>
 <b>Research copies:</b> `cdsi_res_phi.pdm_base_tables.impact_part_matched_slides_v2` (PHI ids, no de-identified ids), `cdsi_res_deid.pdm_base_tables.impact_part_matched_slides_v2` (de-identified ids only); see note 9 <br/>
 <b>Table Type:</b> Live (materialized view, refreshed daily by `pdm_catalogs_job` / `pdm_catalogs_res_job`; gated by `validate_impact_matched_slides_v2`) <br/>
-<b>Date created or last updated:</b> 2026-11-16 <br/>
+<b>Date created or last updated:</b> 2026-12-02 <br/>
 
 <b>Lineage: See table overview and lineage in Databricks->Catalog section, Overview tab for SQL definition of the table, and lineage tab for lineage.</b> Built from [impact_dmp_specimen_links_v1](impact_dmp_specimen_links_v1.md), [case_breakdown_cleaned_v2](case_breakdown_cleaned_v2.md) and [slide_stain_resolved_v1](slide_stain_resolved_v1.md). Source SQL: [`pdm_catalogs/src/cdsi_eng_phi/impact_part_matched_slides_v2.sql`](https://github.com/pathology-data-mining/pdm_databricks_pipelines/blob/main/pathology_data_mining/pdm_catalogs/src/cdsi_eng_phi/impact_part_matched_slides_v2.sql)
 
@@ -159,21 +159,26 @@ Primary key: (`sample_id`, `image_id`)
 7. <b>label_era is by capture date.</b> Every `epic` row has an Epic-style label. Some `copath` rows scanned shortly before the cutover also carry Epic-style labels. Matching does not depend on `label_era`.
 
 8. <b>Procedure dates and diagnosis text are raw inputs.</b> A value that conflicts across duplicate source rows is NULL. Consumers apply their own precedence; for example, `wsi_canonical_associations_pipeline` uses `block_dop`, then `DATE_OF_PROCEDURE_SURGICAL`, then accession dates, then the verified estimate. Coverage (2026-10-15, solid panels): recorded surgical date on 94,229 samples, `block_dop` on 35,207 rows, diagnosis title and text on 814,152 rows.
+   
+9. <b>Surgical procedure date is later than the slide accession date for 8,508 rows.</b> This appears to be an error in the surgical procedure data, coming from rows in `cdm_eng_pathology_report_segmentation.table_pathology_impact_sample_summary_dop_anno_epic_idb_combined`.  The problematic rows have DOP_COMPUTE_SOURCE = 'Specimens Submitted', and their DATE_OF_PROCEDURE_SURGICAL never equals that table's own REPORT_CMPT_DATE_SOURCE_0.  The DATE_OF_PROCEDURE_SURGICAL_EST value repeats the incorrect date in 8,441 rows.
 
-9. <b>Research copies</b> (semantic layering, pdm_databricks_pipelines#60 and later). Only this eng_phi table holds both PHI ids and de-identified ids, so no research tier holds the crosswalk.
+10. <b>Research copies</b> (semantic layering, pdm_databricks_pipelines#60 and later). Only this eng_phi table holds both PHI ids and de-identified ids, so no research tier holds the crosswalk.
    * `cdsi_res_phi`: PHI ids (accessions, `specimen_id`, `block_id`, `image_id`, `barcode`, `img_hid`) with `patient_id` / `sample_id`. It drops `mrn`, every `*_deid` column and the diagnosis text.
    * `cdsi_res_deid`: `patient_id`, `sample_id`, `s_accession_deid`, `part_number`, `block_label` (= `block_label_deid`), `block_deid`, `image_deid` and the non-identifying slide, match and stain attributes. Every PHI id, free text and date is dropped. It is read from eng_phi. `validate_impact_matched_slides_v2_res` fails the research job, and blocks the product job, unless res_deid has exactly the expected columns and res_phi has no `*deid*` or diagnosis-text column.
    * Product copy: [pdm_product_cdsi/impact_part_matched_slides_v2](../pdm_product_cdsi/impact_part_matched_slides_v2.md).
 
-10. <b>Unmatched target samples</b> (2026-10-15, solid panels). 4,159 of the 108,631 target samples were unmatched:
+11. <b>Unmatched target samples</b> (2026-10-15, solid panels). 4,159 of the 108,631 target samples were unmatched:
     * 2,184 have no accession at all (liquid biopsy / blood);
     * 1,856 have a linked specimen with no slides for the patient in HOBBIT;
     * 67 have only an outside accession;
     * 52 are other.
 
-11. <b>De-identified ids</b> (pdm_databricks_pipelines#60, replacing #56's 32-character keys; `image_deid` changed format in 2026-11 in pdm_databricks_pipelines#92, and `s_accession_deid` and `block_deid` moved from 12 to 16 characters in 2026-12). Each is a prefix of `SHA-256(salt || domain || input)`, with the salt from `secret('pdm-wsi', 'slide_key_salt')`, shared with the WSI pipeline. Ids are stable from day to day while the salt is unchanged.
+12. <b>De-identified ids</b> (pdm_databricks_pipelines#60, replacing #56's 32-character keys; `image_deid` changed format in 2026-11 in pdm_databricks_pipelines#92, and `s_accession_deid` and `block_deid` moved from 12 to 16 characters in 2026-12). Each is a prefix of `SHA-256(salt || domain || input)`, with the salt from `secret('pdm-wsi', 'slide_key_salt')`, shared with the WSI pipeline. Ids are stable from day to day while the salt is unchanged.
     * `image_deid`: `WSI-` plus the first 16 lower-case hex characters (64 bits) of the digest, in four dash-separated groups (`WSI-xxxx-xxxx-xxxx-xxxx`); domain `':'`, input `image_id`. Equal to the WSI / cBioPortal `slide_key`. Before 2026-11 both were the first 12 hex characters of the same digest, so the old id is the first three groups of the new one without dashes. A slide listed in `cdsi_eng_phi.pdm_base_tables.slide_key_overrides` hashes `image_id || ':' || salt_suffix` instead, in both pipelines, which resolves a rare collision without changing any published key. This table gets `image_deid` by joining the eng_phi-only crosswalk `image_deid_mapping_v1` (`image_id` to `image_deid`); no research tier holds the crosswalk.
     * `s_accession_deid`: the first 16 lower-case hex characters (64 bits); domain `':accession:'`, input the normalized HOBBIT accession of the slide (Epic zero padding removed; the M accession for DMP recuts). Before 2026-12 it was the first 12 characters of the same digest, so the old id is the first 12 characters of the new one.
     * `block_deid` = `s_accession_deid || '/' || part_number || '-' || block label`, so it carries the 16-character accession id. A label that is not a plain label (e.g. embeds an outside accession) becomes `h` plus the first 12 hex characters of a salted hash scoped to the accession.
     * `validate_impact_matched_slides_v2` checks the id format (`image_deid` matches `^WSI(-[0-9a-f]{4}){4}$`), that every id is one to one with its PHI id (a deterministic id cannot be retried, so a collision fails the build), and that `image_deid` equals the WSI `slide_key` on every shared slide, with at least 50% of slides compared. `validate_image_deid_mapping_v1` fails if two `image_id`s share an `image_deid` or a WSI `slide_key`, or if an already published id would change.
     * Accepted risk (2026-10-15): product inventories still publish `image_id` with `SAMPLE_ID_IMPACT`, so `image_deid` ↔ `image_id` can be recovered by joining them.
+   
+13. <b> `s_accession_deid` misleadingly named</b> This is just the de-identified version of the `accession_number` from HOBBIT, which isn't always an S-accession.
+    
