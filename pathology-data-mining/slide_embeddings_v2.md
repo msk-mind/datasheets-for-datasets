@@ -2,7 +2,7 @@
 
 <b>Path:</b> [`cdsi_prod.pathology_data_mining.slide_embeddings_v2`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_prod/pathology_data_mining/slide_embeddings_v2) <br/>
 <b>Table Type:</b> Live <br/>
-<b>Date created or last updated:</b> 2026-12-03 <br/>
+<b>Date created or last updated:</b> 2026-12-03 (stain view added) <br/>
 
 <b>Lineage:</b>
 
@@ -10,6 +10,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;|_ [`mussel-nf`](https://github.com/msk-mind/mussel-nf) dispatcher and feature extraction pipeline (hoptimus1, optimus, titan_slide) <br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|_ WDS shards on S3 (`s3://reef-v2-0/wds/`) <br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|_ `cdsi_prod.pathology_data_mining.slide_embeddings_v2` <br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|_ view `cdsi_prod.pathology_data_mining.slide_embeddings_v2_with_stain` (+ resolved stain from `canonical_slide_associations`) <br/>
 
 <b>Summary Statistics (2026-12-03):</b>
 
@@ -63,8 +64,9 @@ Non-IMPACT slides (`oncotree_code = NONIMPACT`): **155,451** <br/>
 # Table of contents
 1. [Description](#description)
 2. [Vocabulary](#vocab)
-3. [Reading embeddings](#reading)
-4. [Notes](#notes)
+3. [Stain view](#stainview)
+4. [Reading embeddings](#reading)
+5. [Notes](#notes)
 
 ## Description <a name="description"></a>
 
@@ -115,6 +117,30 @@ Embeddings are stored in [WebDataset](https://github.com/webdataset/webdataset) 
 | first_seen_at | When the dispatcher first queued the slide | Continuous | string | ISO 8601 UTC |
 | completed_at | When the slide's extraction finished | Continuous | string | ISO 8601 UTC; blank unless finished |
 
+## Stain view <a name="stainview"></a>
+
+[`cdsi_prod.pathology_data_mining.slide_embeddings_v2_with_stain`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_prod/pathology_data_mining/slide_embeddings_v2_with_stain) is `slide_embeddings_v2` plus each slide's resolved stain. It reads from [`canonical_slide_associations`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_prod/pathology_data_mining/canonical_slide_associations), which carries the decision of [`slide_stain_resolved_v1`](slide_stain_resolved_v1.md): LIS stain metadata, the image stain classifier and manual review labels.
+- It's a plain view, so it always shows the current stain calls.
+- It has one row per (`slide_id`, `model`), the same rows as the table.
+- Stain columns are NULL for about 65k IMPACT-matched slides that are not in `canonical_slide_associations`.
+
+| **Field name** | **Description** | **Data Type** | **Values** |
+|---|---|---|---|
+| *(all columns of slide_embeddings_v2)* | see [Vocabulary](#vocab) | | |
+| stain_group | Resolved stain group (`canonical_slide_associations.stain_group_canonical`) | string | `H&E` (562,670 SUCCEEDED slides), `IHC` (145,761), `Other` (19,729), `Unknown` (2,009), NULL (65,152) |
+| stain_name | Canonical stain name | string | e.g. `H&E (Initial)`, an IHC antibody name |
+| is_hne / is_ihc | Final H&E / IHC decision | boolean | use `is_hne = true` for H&E-only analyses |
+| stain_classification_source | Rule that decided the stain | string | `metadata`, `image_model`, `image_model_fallback`, `image_model_downgrade`, `metadata_fallback`, or a manual review label; see [`slide_stain_resolved_v1`](slide_stain_resolved_v1.md) |
+| stain_image_probability | Image classifier's probability that the slide is IHC, where the slide was scored | double | 0–1; 0.5 = published as no call |
+| stain_model_version | Stain classifier release that scored the slide | string | e.g. `titan512-3class-20261111` |
+
+```sql
+-- H&E-only TITAN embeddings
+SELECT slide_id, wds_path
+FROM cdsi_prod.pathology_data_mining.slide_embeddings_v2_with_stain
+WHERE model = 'titan_slide' AND status = 'SUCCEEDED' AND is_hne;
+```
+
 ## Reading embeddings <a name="reading"></a>
 
 Inside a shard, a slide's members are named `{slide_id}.features.npy` and, for the patch models, `{slide_id}.coords.npy`. The coordinates are the top-left level-0 pixel position of each tile; a tile covers 112 µm (224 px at 0.5 µm/px). To find a slide's shard without scanning, download `s3://reef-v2-0/wds/{model}/wds_index.json`. It maps every `slide_id` to its shard and also records:
@@ -126,7 +152,7 @@ Inside a shard, a slide's members are named `{slide_id}.features.npy` and, for t
 
 ## Notes <a name="notes"></a>
 
-1. **The models are trained on H&E; about 20% of slides are not H&E.** H-optimus-0/1 and TITAN were trained on H&E slides, but reef v2 embeds every servable slide whatever its stain: about 146k IHC slides and about 20k special-stain slides. Embeddings for non-H&E slides are out of distribution. To restrict an analysis to H&E, join `slide_id = image_id` to `canonical_slide_associations` and filter on `is_hne` or `stain_group_canonical`.
+1. **The models are trained on H&E; about 20% of slides are not H&E.** H-optimus-0/1 and TITAN were trained on H&E slides, but reef v2 embeds every servable slide whatever its stain: about 146k IHC slides and about 20k special-stain slides. Embeddings for non-H&E slides are out of distribution. To restrict an analysis to H&E, use the [stain view](#stainview) and filter `is_hne = true`.
 
 2. **`NONIMPACT` is a WDS partition, not a diagnosis.** Servable slides with no IMPACT match are stored under the `NONIMPACT` project directory. Their OncoTree code was not inferred from the patient because patient-level inference gives a single code for only about 55% of these slides, and a patient's code doesn't describe each slide.
 
