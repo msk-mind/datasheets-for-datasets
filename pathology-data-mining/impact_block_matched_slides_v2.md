@@ -65,3 +65,8 @@ Same columns as [impact_part_matched_slides_v2](impact_part_matched_slides_v2.md
    * several blocks exist and none is named (222).
 
 5. <b>De-identified copy.</b> `cdsi_res_deid` drops the same PHI columns as the part table, including `image_id`; slides, accessions and blocks are identified by `image_deid`, `s_accession_deid` and `block_deid` (note 11 of the part table). Product copy: [pdm_product_cdsi/impact_block_matched_slides_v2](../pdm_product_cdsi/impact_block_matched_slides_v2.md).
+   
+6. <b>Surgical procedure date is later than the slide accession date for 3,123 rows.</b> This seems to be an error in the surgical date, and is discussed in a little more detail in the datasheet for the part-matched table.
+   
+7. <b> `s_accession_deid` misleadingly named</b> This is just the de-identified version of the `accession_number` from HOBBIT, which isn't always an S-accession.
+
