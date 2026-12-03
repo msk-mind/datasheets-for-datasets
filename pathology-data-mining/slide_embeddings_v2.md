@@ -131,7 +131,7 @@ Embeddings are stored in [WebDataset](https://github.com/webdataset/webdataset) 
 | stain_name | Canonical stain name | string | e.g. `H&E (Initial)`, an IHC antibody name |
 | is_hne / is_ihc | Final H&E / IHC decision | boolean | use `is_hne = true` for H&E-only analyses |
 | stain_classification_source | Rule that decided the stain | string | `metadata`, `image_model`, `image_model_fallback`, `image_model_downgrade`, `metadata_fallback`, or a manual review label; see [`slide_stain_resolved_v1`](slide_stain_resolved_v1.md) |
-| stain_image_probability | Image classifier's IHC probability, where the slide was scored | double | 0–1 |
+| stain_image_probability | Image classifier's probability that the slide is IHC, where the slide was scored | double | 0–1; 0.5 = published as no call |
 | stain_model_version | Stain classifier release that scored the slide | string | e.g. `titan512-3class-20261111` |
 
 ```sql
