@@ -14,6 +14,7 @@
 | block_label | Tissues of specific parts can be fixed in one or more paraffin blocks. This number specifies which block the specimen originates from. | ID | integer | | Hobbit |
 | brand | Manufacturer of the scanner | categorical | string | |
 | model | Model of the scanner | categorical | string | | Hobbit |
+| scanner_id | ID of the scanner | categorical | string | | Hobbit |
 | image_id | Unique ID for the digitized image | ID (Primary Key) | string | | Hobbit |
 | magnification | Magnification at which the slide was scanned | categorical | string  | '20x', '40x', ...| Hobbit |
 | file_size_bytes | Size of the scanned image in bytes | count | integer | | Hobbit |
