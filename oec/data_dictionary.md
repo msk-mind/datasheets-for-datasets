@@ -18,10 +18,10 @@ Data elements that may be included in the future
 
 | **Field name** | **Description** | **Field Type** | **Data type** | **Format** |
 |---|---|---|---|---|
-| stain_name | type of stain used (H&E and IHC)  | ID | string | |
-| lymphocytes | proportion of lymphocytes  | ID | string | |
-| tissue_area | area of foreground tissue in microns^2  | ID | string | |
-| tumor | proportion of tumor  | ID | string | |
-| adjacent_tissue | adjacent/peritumoral normal tissue surrounding tumor  | ID | string | |
+| stain_name | type of stain used (H&E and IHC)  | categorical | string | |
+| lymphocytes | proportion of lymphocytes  | percent | integer | |
+| tissue_area | area of foreground tissue in microns^2  | continuous | integer | |
+| tumor | proportion of tumor  | percent | integer | |
+| adjacent_tissue | adjacent/peritumoral normal tissue surrounding tumor  | percent | integer | |
 
 
