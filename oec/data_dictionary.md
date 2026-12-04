@@ -27,7 +27,7 @@
 
 <b>NOTES:</b>
 
-1. Microns per pixel can be computed from scaber brand, model, and magnification. 
+1. Microns per pixel can be computed from scanner brand, model, and magnification. 
 
 ## Data elements that may be included in the future
 
