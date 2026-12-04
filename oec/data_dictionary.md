@@ -1,6 +1,9 @@
 # PDM Data Dictionary for OEC 
 
-Research ready data elements
+
+
+## Research ready data elements
+
 
 | **Field name** | **Description** | **Field Type** | **Data type** | **Format** |
 |---|---|---|---|---|
@@ -14,7 +17,8 @@ Research ready data elements
 | magnification | Magnification at which the slide was scanned | categorical | string  | '20x', '40x', ...|
 | file_size_bytes | Size of the scanned image in bytes | count | integer | |
 
-Data elements that may be included in the future
+
+## Data elements that may be included in the future
 
 | **Field name** | **Description** | **Field Type** | **Data type** | **Format** |
 |---|---|---|---|---|
