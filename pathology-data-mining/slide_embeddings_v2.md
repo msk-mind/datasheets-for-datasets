@@ -2,7 +2,7 @@
 
 <b>Path:</b> [`cdsi_prod.pathology_data_mining.slide_embeddings_v2`](https://msk-mode-prod.cloud.databricks.com/explore/data/cdsi_prod/pathology_data_mining/slide_embeddings_v2) <br/>
 <b>Table Type:</b> Live <br/>
-<b>Date created or last updated:</b> 2026-12-03 (stain view added) <br/>
+<b>Date created or last updated:</b> 2026-12-08 (feature dtypes clarified) <br/>
 
 <b>Lineage:</b>
 
@@ -95,7 +95,7 @@ slides → neural tissue segmentation and 224 px tiling at 0.5 µm/px → patch 
 | patch_size / mpp | 224 px / 0.5 µm/px |
 | titan_slide grid | 512 px cells containing a 224 px tile centre (`grid_from_primary`) |
 | slide_max_patches | 0 (every tile is used) |
-| hoptimus1 / optimus precision | bfloat16 |
+| hoptimus1 / optimus precision | bfloat16 (stored in WDS as `uint16` bit patterns; see [Reading embeddings](#reading)) |
 
 **Feature storage:**
 
@@ -143,7 +143,27 @@ WHERE model = 'titan_slide' AND status = 'SUCCEEDED' AND is_hne;
 
 ## Reading embeddings <a name="reading"></a>
 
-Inside a shard, a slide's members are named `{slide_id}.features.npy` and, for the patch models, `{slide_id}.coords.npy`. The coordinates are the top-left level-0 pixel position of each tile; a tile covers 112 µm (224 px at 0.5 µm/px). To find a slide's shard without scanning, download `s3://reef-v2-0/wds/{model}/wds_index.json`. It maps every `slide_id` to its shard and also records:
+Inside a shard, a slide's members are named `{slide_id}.features.npy` and, for the patch models, `{slide_id}.coords.npy`. Row *i* of `features.npy` is the tile at row *i* of `coords.npy`. The coordinates are `int64` (x, y) pairs: the top-left level-0 pixel position of each tile. Tiles are 224 px at 0.5 µm/px, i.e. 112 µm, so at level 0 a tile is `round(224 × 0.5 / native_mpp)` px. They lie on a non-overlapping grid with that stride, and only tiles overlapping the tissue mask are kept.
+
+**Feature dtypes:**
+
+| `model` | `features.npy` dtype | Shape |
+|---|---|---|
+| `hoptimus1`, `optimus` | `uint16` holding raw **bfloat16** bits (numpy has no bfloat16); `float32` for about 9.1k slides per model | (n_tiles, 1536) |
+| `titan_slide` | `float32` | (1, 768) |
+
+The `uint16` arrays must be **reinterpreted** as bfloat16, not cast; casting gives meaningless values:
+
+```python
+import numpy as np, torch
+
+def load_features(a: np.ndarray) -> torch.Tensor:
+    if a.dtype == np.uint16:  # raw bfloat16 bits
+        return torch.from_numpy(a.view(np.int16)).view(torch.bfloat16).float()
+    return torch.from_numpy(a).float()
+```
+
+To find a slide's shard without scanning, download `s3://reef-v2-0/wds/{model}/wds_index.json`. It maps every `slide_id` to its shard and also records:
 
 - `native_mpp`: the slide's scanner resolution;
 - `mpp_is_fallback`: true if Mussel had to assume 0.5 µm/px; false for every reef v2 slide as of 2026-12-03.
@@ -164,7 +184,7 @@ Inside a shard, a slide's members are named `{slide_id}.features.npy` and, for t
 
 4. **`wds_path` is a shard path.** Several slides share each tar shard; read a slide with its `slide_id` as the sample key, or locate it with `wds_index.json`.
 
-5. **Feature dtype.** Patch features are stored as bfloat16 for most slides and as float32 for about 9.1k slides per patch model. Cast on read if a single dtype is needed.
+5. **Feature dtype.** Patch features are bfloat16 values stored as `uint16` bit patterns for most slides, and `float32` for about 9.1k slides per patch model. Reinterpret the `uint16` arrays as bfloat16 (see [Reading embeddings](#reading)); casting them gives wrong values.
 
 6. **One row per (slide, model).** A slide that the dispatcher knows under more than one path appears once. The row describes the path that produced its embeddings, or its most recent attempt.
 
