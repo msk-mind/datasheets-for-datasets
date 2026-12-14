@@ -72,7 +72,7 @@ Primary key: (`image_id`, `SAMPLE_ID`)
 
 | **Field name** | **Description** | **Field Type** | **Data Type** | **Field Format** |
 |---|---|---|---|---|
-| image_id | Slide ID for the whole-slide image; joins to `image_id` in `impact_part_matched_slides_v2` and `slide_id` in `slide_embeddings_v2` | ID | long | e.g. `6940414`. Stored as long here but as string in the source tables; see Notes |
+| image_id | Slide ID for the whole-slide image; joins to `image_id` in `impact_part_matched_slides_v2` and `slide_id` in `slide_embeddings_v2` | ID | long | e.g. `123456`. Stored as long here but as string in the source tables; see Notes |
 | PATIENT_ID | Patient-level DMP ID | ID | string | `P-XXXXXXX` |
 | SAMPLE_ID | Sample-level DMP ID of the IMPACT sample the slide is matched to | ID | string | `P-XXXXXXX-TNN-IMn` (solid panels), `P-XXXXXXX-TNN-IHn` (IMPACT-HEME), `P-XXXXXXX-NNN-IMn` (normal; 4 rows) |
 | model | Embedding model | Categorical | string | `titan_slide` |
